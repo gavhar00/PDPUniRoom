@@ -1,0 +1,14 @@
+.env
+.env.*
+.git
+venv
+.venv
+__pycache__
+*.py[cod]
+*.log
+*.log.*
+eski-nusxa
+# Ma’lumotlar build context yoki image ichiga tushmasin. Eski bazani ko‘chirish
+# kerak bo‘lsa, uni serverda legacy-import/ ichiga alohida joylang.
+*.db
+*.db-*

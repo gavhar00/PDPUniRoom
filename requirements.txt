@@ -1,0 +1,5 @@
+aiogram>=3.34,<4
+python-dotenv>=1.0
+PyMySQL>=1.1
+cryptography>=42      # MySQL 8 parol tekshiruvi (caching_sha2_password) uchun
+tzdata>=2024.1        # Windows’da Asia/Tashkent vaqt zonasi uchun

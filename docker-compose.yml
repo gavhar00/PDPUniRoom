@@ -1,0 +1,61 @@
+# UniRoom: bot + MySQL 8, ikkalasi ham server qayta yonganda o'zi ishga tushadi.
+#
+#   docker compose up -d --build     ishga tushirish / yangilash
+#   docker compose logs -f bot       bot yozuvlari
+#   docker compose down              to'xtatish (ma'lumot mysql-data hajmida saqlanadi)
+#
+# Shu papkadagi .env faylida BOT_TOKEN, MYSQL_PASSWORD va
+# MYSQL_ROOT_PASSWORD bo‘lishi kerak. Root parol bot konteyneriga berilmaydi.
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-uniroom}
+      MYSQL_USER: uniroom
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?.env faylida MYSQL_PASSWORD yozilishi kerak}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?.env faylida MYSQL_ROOT_PASSWORD yozilishi kerak}
+      TZ: Asia/Tashkent
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uuniroom -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  bot:
+    build: .
+    restart: unless-stopped
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:?.env faylida BOT_TOKEN yozilishi kerak}
+      ADMIN_IDS: ${ADMIN_IDS:-}
+      STAFF_CHAT_ID: ${STAFF_CHAT_ID:-}
+      TIMEZONE: ${TIMEZONE:-Asia/Tashkent}
+      UNIROOM_LEGACY_DB: /legacy-import/uniroom.db
+      DB_ENGINE: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: uniroom
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?.env faylida MYSQL_PASSWORD yozilishi kerak}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-uniroom}
+    volumes:
+      - ./legacy-import:/legacy-import:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  mysql-data:
