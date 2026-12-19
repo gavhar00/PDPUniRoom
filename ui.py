@@ -39,16 +39,23 @@ def registration_prompt(step: int, title: str, instruction: str) -> str:
 def home_text(name: Optional[str] = None) -> str:
     greeting = f"Assalomu alaykum, <b>{safe(name)}</b>!\n" if name else ""
     return card(
-        "UniRoom",
-        greeting + "Universitet xonalari — toping, bron qiling, foydalaning.",
+        "PDPUniRoom",
+        greeting
+        + "Universitetdagi xonalarni onlayn bron qiling.\n\n"
+        "🏢 Bo‘sh xonalarni toping\n"
+        "📅 Dars jadvali va bandlikni tekshiring\n"
+        "📋 Bronlaringizni kuzating\n\n"
+        "Kerakli bo‘limni tanlang.",
     )
 
 
 def home_keyboard(management: bool = False) -> InlineKeyboardMarkup:
     rows = [
-        [InlineKeyboardButton(text="📅 Bron qilish", callback_data="menu:book")],
-        [InlineKeyboardButton(text="🏫 Xonalarni ko‘rish", callback_data="menu:rooms")],
-        [InlineKeyboardButton(text="📋 Bronlarim", callback_data="menu:my")],
+        [InlineKeyboardButton(text="🏢 Xonalarni ko‘rish", callback_data="menu:rooms")],
+        [InlineKeyboardButton(text="📅 Dars jadvali", callback_data="menu:schedule")],
+        [InlineKeyboardButton(text="📝 Xona bron qilish", callback_data="menu:book")],
+        [InlineKeyboardButton(text="📋 Mening bronlarim", callback_data="menu:my")],
+        [InlineKeyboardButton(text="ℹ️ Yordam", callback_data="menu:help")],
         [InlineKeyboardButton(text="💬 Fikr-mulohaza", callback_data="menu:feedback")],
     ]
     if management:
@@ -56,6 +63,43 @@ def home_keyboard(management: bool = False) -> InlineKeyboardMarkup:
             [InlineKeyboardButton(text="🛠 Boshqaruv", callback_data="menu:manage")]
         )
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def schedule_text() -> str:
+    return card(
+        "Dars jadvali",
+        "Xonalar bandligi dars jadvali va faol bronlar bilan birga tekshiriladi.\n\n"
+        "Xona va sanani tanlab, bo‘sh vaqtlarni ko‘ring.",
+    )
+
+
+def schedule_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="🏢 Xonalar bo‘yicha ko‘rish",
+                    callback_data="menu:rooms",
+                )
+            ],
+            [InlineKeyboardButton(text="⬅️ Menyu", callback_data="menu:home")],
+        ]
+    )
+
+
+def help_text() -> str:
+    return card(
+        "PDPUniRoom yordam markazi",
+        "<code>/start</code> — Asosiy menyu\n"
+        "<code>/rooms</code> — Xonalarni ko‘rish\n"
+        "<code>/schedule</code> — Dars jadvali\n"
+        "<code>/booking</code> — Xona bron qilish\n"
+        "<code>/mybookings</code> — Mening bronlarim\n"
+        "<code>/help</code> — Yordam\n"
+        "<code>/id</code> — Telegram ID\n\n"
+        "Bron 80 daqiqa davom etadi. Jarayonni bekor qilish uchun "
+        "<code>/cancel</code> buyrug‘ini yuboring.",
+    )
 
 
 def navigation_keyboard(

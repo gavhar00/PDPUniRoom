@@ -628,7 +628,36 @@ async def s4_boshqa_bolimlar():
     tekshir("foydalanuvchi saqlandi", u and u["full_name"] == "Ali Valiyev" and u["group_name"] == "25-408"
             and u["role"] == "student" and u["created_at"] == "2026-12-21 08:00:00", str(dict(u) if u else None))
     await yoz(TALABA, "/start")
-    tekshir("qayta /start — menyu", "UniRoom" in ekran(TALABA)[1] and any(t[1] == "menu:book" for t in ekran(TALABA)[2]))
+    start_screen = ekran(TALABA)
+    home_callbacks = {button[1] for button in start_screen[2]}
+    tekshir(
+        "qayta /start — PDPUniRoom menyusi",
+        "PDPUniRoom" in start_screen[1]
+        and {"menu:rooms", "menu:schedule", "menu:book", "menu:my", "menu:help"}
+        <= home_callbacks,
+        str(home_callbacks),
+    )
+    await bos(TALABA, TALABA, start_screen[0], "menu:schedule")
+    schedule_screen = ekran(TALABA)
+    tekshir(
+        "Dars jadvali menyusi xonalar bandligiga olib boradi",
+        "Dars jadvali" in schedule_screen[1]
+        and any(button[1] == "menu:rooms" for button in schedule_screen[2]),
+    )
+    await bos(TALABA, TALABA, schedule_screen[0], "menu:help")
+    help_screen = ekran(TALABA)
+    tekshir(
+        "Menyu yordamida buyruqlar ko‘rsatiladi",
+        all(command in help_screen[1] for command in ("/rooms", "/schedule", "/booking", "/mybookings")),
+    )
+    await yoz(TALABA, "/schedule")
+    tekshir("/schedule buyrug‘i ishlaydi", "Dars jadvali" in ekran(TALABA)[1])
+    await yoz(TALABA, "/booking")
+    tekshir("/booking amaldagi bron oqimini boshlaydi", "Xona raqamini" in ekran(TALABA)[1])
+    await yoz(TALABA, "/cancel")
+    await yoz(TALABA, "/mybookings")
+    tekshir("/mybookings mavjud bronlar bo‘limini ochadi", "Bronlarim" in ekran(TALABA)[1])
+    await yoz(TALABA, "/start")
     for tid, ism in ((XODIM, "Sardor"), (ADMIN, "Bosh")):
         await yoz(tid, "/start"); await yoz(tid, ism); await yoz(tid, "Xodimov"); await yoz(tid, "x")
 

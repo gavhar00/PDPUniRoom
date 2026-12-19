@@ -813,15 +813,17 @@ async def cancel_state(message: Message, state: FSMContext) -> None:
 @dp.message(Command("help"))
 async def command_help(message: Message) -> None:
     await message.answer(
-        UI.card(
-            "Yordam",
-            "<code>/start</code> menyu · <code>/book</code> bron · "
-            "<code>/rooms</code> xonalar · <code>/my</code> bronlarim · "
-            "<code>/id</code> Telegram ID · <code>/help</code> yordam\n"
-            "Bron 80 daqiqa davom etadi. Har qanday amalni "
-            "<code>/cancel</code> bilan bekor qilishingiz mumkin.",
-        ),
+        UI.help_text(),
         reply_markup=UI.navigation_keyboard(),
+    )
+
+
+@dp.message(Command("schedule"))
+async def command_schedule(message: Message, state: FSMContext) -> None:
+    await state.clear()
+    await message.answer(
+        UI.schedule_text(),
+        reply_markup=UI.schedule_keyboard(),
     )
 
 
@@ -1293,6 +1295,7 @@ async def start_booking(message: Message, state: FSMContext) -> None:
 
 
 @dp.message(Command("book"))
+@dp.message(Command("booking"))
 async def command_book(message: Message, state: FSMContext) -> None:
     await start_booking(message, state)
 
@@ -1579,6 +1582,7 @@ async def show_my_bookings(message: Message, state: FSMContext) -> None:
 
 
 @dp.message(Command("my"))
+@dp.message(Command("mybookings"))
 async def command_my_bookings(message: Message, state: FSMContext) -> None:
     await show_my_bookings(message, state)
 
@@ -1924,6 +1928,14 @@ async def menu_navigation(callback: CallbackQuery, state: FSMContext) -> None:
             UI.room_types_keyboard(types),
         )
         return
+    if action == "schedule":
+        await state.clear()
+        await _edit_callback(
+            callback,
+            UI.schedule_text(),
+            UI.schedule_keyboard(),
+        )
+        return
     if action == "my":
         await state.clear()
         rows = get_my_bookings(callback.from_user.id)
@@ -1931,6 +1943,14 @@ async def menu_navigation(callback: CallbackQuery, state: FSMContext) -> None:
             callback,
             UI.my_bookings_card(rows, BOOKING_STATUS_LABELS),
             UI.my_bookings_keyboard(rows),
+        )
+        return
+    if action == "help":
+        await state.clear()
+        await _edit_callback(
+            callback,
+            UI.help_text(),
+            UI.navigation_keyboard(),
         )
         return
     if action == "feedback":
@@ -2179,8 +2199,11 @@ async def main() -> None:
             [
                 BotCommand(command="start", description="Ro‘yxatdan o‘tish / menyu"),
                 BotCommand(command="book", description="Xona bron qilish"),
+                BotCommand(command="booking", description="Xona bron qilish"),
                 BotCommand(command="rooms", description="Xonalarni ko‘rish"),
+                BotCommand(command="schedule", description="Dars jadvali"),
                 BotCommand(command="my", description="Bronlarim"),
+                BotCommand(command="mybookings", description="Mening bronlarim"),
                 BotCommand(command="help", description="Yordam va foydalanish"),
                 BotCommand(command="id", description="Telegram ID raqamim"),
                 BotCommand(command="admin", description="Administrator paneli"),
